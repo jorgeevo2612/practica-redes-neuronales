@@ -221,3 +221,10 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Archivos generados de la práctica
+/data/processed/*.csv
+/data/processed/*.json
+/results/models/
+/results/final/
+/results/experiments.csv
