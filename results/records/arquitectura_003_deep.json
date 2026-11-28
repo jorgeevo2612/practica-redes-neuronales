@@ -1,0 +1,30 @@
+{
+  "name": "arquitectura_003_deep",
+  "seed": 42,
+  "layers": [
+    64,
+    32,
+    16
+  ],
+  "activation": "relu",
+  "optimizer": "adam",
+  "learning_rate": 0.001,
+  "max_epochs": 100,
+  "epochs_run": 50,
+  "best_epoch_val_loss": 35,
+  "batch_size": 64,
+  "dropout": 0.0,
+  "l2": 0.0,
+  "initializer": "glorot_uniform",
+  "batch_norm": false,
+  "weight_decay": 0.0,
+  "patience": 15,
+  "parameter_count": 4417,
+  "train_accuracy": 0.9552937746047974,
+  "val_accuracy": 0.946718156337738,
+  "train_loss": 0.10571999847888947,
+  "val_loss": 0.12722891569137573,
+  "duration_seconds": 38.48,
+  "n_train": 20713,
+  "n_validation": 2590
+}

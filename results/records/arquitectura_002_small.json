@@ -1,0 +1,29 @@
+{
+  "name": "arquitectura_002_small",
+  "seed": 42,
+  "layers": [
+    32,
+    16
+  ],
+  "activation": "relu",
+  "optimizer": "adam",
+  "learning_rate": 0.001,
+  "max_epochs": 100,
+  "epochs_run": 86,
+  "best_epoch_val_loss": 71,
+  "batch_size": 64,
+  "dropout": 0.0,
+  "l2": 0.0,
+  "initializer": "glorot_uniform",
+  "batch_norm": false,
+  "weight_decay": 0.0,
+  "patience": 15,
+  "parameter_count": 1441,
+  "train_accuracy": 0.952300488948822,
+  "val_accuracy": 0.9409266114234924,
+  "train_loss": 0.1155276894569397,
+  "val_loss": 0.1489821970462799,
+  "duration_seconds": 53.66,
+  "n_train": 20713,
+  "n_validation": 2590
+}
