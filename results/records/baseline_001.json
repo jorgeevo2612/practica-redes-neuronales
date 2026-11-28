@@ -1,0 +1,29 @@
+{
+  "name": "baseline_001",
+  "seed": 42,
+  "layers": [
+    64,
+    32
+  ],
+  "activation": "relu",
+  "optimizer": "adam",
+  "learning_rate": 0.001,
+  "max_epochs": 100,
+  "epochs_run": 40,
+  "best_epoch_val_loss": 25,
+  "batch_size": 64,
+  "dropout": 0.0,
+  "l2": 0.0,
+  "initializer": "glorot_uniform",
+  "batch_norm": false,
+  "weight_decay": 0.0,
+  "patience": 15,
+  "parameter_count": 3905,
+  "train_accuracy": 0.9533626437187195,
+  "val_accuracy": 0.9420849680900574,
+  "train_loss": 0.11020471155643463,
+  "val_loss": 0.1288226842880249,
+  "duration_seconds": 31.33,
+  "n_train": 20713,
+  "n_validation": 2590
+}

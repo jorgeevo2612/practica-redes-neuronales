@@ -1,0 +1,30 @@
+{
+  "name": "optimizacion_005_lr002",
+  "seed": 42,
+  "layers": [
+    64,
+    32,
+    16
+  ],
+  "activation": "relu",
+  "optimizer": "adam",
+  "learning_rate": 0.002,
+  "max_epochs": 100,
+  "epochs_run": 45,
+  "best_epoch_val_loss": 30,
+  "batch_size": 64,
+  "dropout": 0.0,
+  "l2": 0.0,
+  "initializer": "glorot_uniform",
+  "batch_norm": false,
+  "weight_decay": 0.0,
+  "patience": 15,
+  "parameter_count": 4417,
+  "train_accuracy": 0.9566456079483032,
+  "val_accuracy": 0.9486486315727234,
+  "train_loss": 0.0985591858625412,
+  "val_loss": 0.125470831990242,
+  "duration_seconds": 34.4,
+  "n_train": 20713,
+  "n_validation": 2590
+}
