@@ -1,0 +1,576 @@
+\documentclass[11pt,a4paper]{article}
+
+% ---------------------------------------------------------------------------
+% Paquetes
+% ---------------------------------------------------------------------------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[spanish,es-noshorthands,es-nodecimaldot,es-tabla]{babel}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{amsmath}
+\usepackage{siunitx}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{../fig/}}
+
+\sisetup{
+  output-decimal-marker = {,},
+  group-separator       = {.},
+  group-minimum-digits  = 5,
+}
+
+\captionsetup{font=small, labelfont=bf}
+\setlist{itemsep=2pt, topsep=4pt}
+\setlength{\emergencystretch}{3em} % evita desbordes con nombres de fichero largos
+
+% Nombres de variables del conjunto de datos
+\newcommand{\var}[1]{\textit{#1}}
+
+\hypersetup{
+  pdftitle  = {Práctica Temas 1 y 2: Proceso de construcción de una red neuronal para predecir la satisfacción de los pasajeros durante un vuelo},
+  pdfauthor = {Grupo 12},
+}
+
+\begin{document}
+
+% ===========================================================================
+% 1. PORTADA
+% ===========================================================================
+\begin{titlepage}
+    \centering
+    {\large Universidad Politécnica de Madrid\par}
+    \vspace{2pt}
+    {\large Escuela Técnica Superior de Ingenieros Informáticos\par}
+    \vspace{2pt}
+    {\normalsize Máster Universitario en Inteligencia Artificial (MUIA)\par}
+
+    \vspace{3cm}
+
+    {\normalsize\scshape Redes de Neuronas Artificiales y Reinforcement Learning\par}
+    \vspace{1cm}
+    \rule{\linewidth}{0.6pt}\par
+    \vspace{0.5cm}
+    {\LARGE\bfseries Práctica Temas 1 y 2\par}
+    \vspace{0.4cm}
+    {\Large Proceso de construcción de una red neuronal para predecir la
+        satisfacción de los pasajeros durante un vuelo\par}
+    \vspace{0.5cm}
+    \rule{\linewidth}{0.6pt}\par
+
+    \vspace{2.5cm}
+
+    {\large\bfseries Grupo 12\par}
+    \vspace{0.6cm}
+    \begin{tabular}{ll}
+        Marco Gómez Hernández    & \href{mailto:marco.gomezhernandez@alumnos.upm.es}{\texttt{marco.gomezhernandez@alumnos.upm.es}}     \\[3pt]
+        Roberto Inclan Alfonso   & \href{mailto:roberto.inclan@alumnos.upm.es}{\texttt{roberto.inclan@alumnos.upm.es}}                 \\[3pt]
+        Jorge Enrique Vega Ortiz & \href{mailto:jorge.vega@alumnos.upm.es}{\texttt{jorge.vega@alumnos.upm.es}}                         \\[3pt]
+        Germán Sánchez Carmona   & \href{mailto:german.sanchez.carmona@alumnos.upm.es}{\texttt{german.sanchez.carmona@alumnos.upm.es}} \\
+    \end{tabular}
+
+    \vfill
+
+    {\large 1 de diciembre de 2026\par}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+% ===========================================================================
+% 2. INTRODUCCIÓN
+% ===========================================================================
+\section{Introducción}
+\label{sec:introduccion}
+
+\subsection{Problema a resolver}
+\label{sec:problema}
+
+El objetivo de esta práctica es seguir, de forma metódica, el proceso de
+construcción de una red de neuronas profunda para resolver un problema de
+\emph{clasificación binaria}: predecir, a partir de las características de un
+vuelo y de la valoración que el pasajero hace de los distintos servicios, si
+dicho pasajero queda satisfecho o no con el vuelo. La variable a predecir es
+\var{satisfaction}, que toma el valor $1$ (\emph{satisfied}) o $0$
+(\emph{neutral or dissatisfied}).
+
+Formalmente, dado el ejemplo $x^{(p)} \in [0,1]^{n_x}$ de un pasajero, con
+$n_x = 27$ atributos, la red debe estimar con su salida $y^{(p)}$ la
+probabilidad a posteriori de la clase positiva,
+\begin{equation}
+    y^{(p)} = f\big(n^{(p)}\big) = \frac{1}{1 + e^{-n^{(p)}}}
+    \approx P\big(t^{(p)} = 1 \mid x^{(p)}\big),
+\end{equation}
+donde $t^{(p)} \in \{0,1\}$ es la salida deseada del ejemplo $p$ y
+$n^{(p)} = W^{[L]} a^{(p)} + b^{[L]}$ es el \emph{net} de la neurona de salida,
+siendo $a^{(p)}$ la salida de la última capa oculta y $W^{[L]}$ y $b^{[L]}$
+los pesos y el sesgo de la capa de salida~$L$. La clase predicha es $1$ si
+$y^{(p)} \geq 0{,}5$ y $0$ en caso contrario. Por ello, la capa de salida
+consta de una única neurona con función de activación sigmoide $f$, la función
+de pérdida es la entropía cruzada binaria (\emph{binary cross-entropy}) y la
+función de coste es su promedio sobre los $m$ ejemplos de entrenamiento,
+\begin{align}
+    \mathcal{L}^{(p)}(W) & = -\Big[\, t^{(p)} \log y^{(p)}
+    + \big(1 - t^{(p)}\big) \log\big(1 - y^{(p)}\big) \Big], \label{eq:perdida} \\
+    J(W)                 & = \frac{1}{m} \sum_{p=1}^{m} \mathcal{L}^{(p)}(W),
+\end{align}
+donde $W$ agrupa todos los pesos y sesgos de la red. La pérdida
+$\mathcal{L}^{(p)}$ es el caso particular de la entropía cruzada
+$-\sum_{i=1}^{n_y} t_i \log(y_i)$ para $n_y = 2$ clases, con
+$y_1 = y^{(p)}$ e $y_2 = 1 - y^{(p)}$ como probabilidades estimadas de cada
+clase. La métrica de evaluación es el acierto binario (\emph{binary accuracy}). La
+red debe encontrarse siguiendo el proceso de construcción de redes profundas
+(ajuste progresivo de la arquitectura y del resto de hiperparámetros); las
+técnicas de búsqueda automática, como la búsqueda en rejilla, solo se admiten,
+y no se recomiendan, para el ajuste fino en las etapas finales.
+
+Como referencia del rendimiento alcanzable se considera un \emph{error
+    Bayesiano} del \qty{3}{\percent}, que corresponde al error que cometen los
+modelos actuales de predicción de la satisfacción de clientes de aerolíneas.
+Así, el acierto máximo al que puede aspirarse es del \qty{97}{\percent}.
+Durante el proceso de diseño, la diferencia entre este error mínimo y el error
+de entrenamiento es el sesgo evitable, cuyo exceso indica \emph{underfitting},
+y la diferencia entre los errores de validación y de entrenamiento es la
+varianza, cuyo exceso indica \emph{overfitting}. Compararlas servirá para
+diagnosticar cuál de los dos problemas domina.
+
+Para un uso correcto de los datos, el conjunto preparado se divide en tres
+particiones disjuntas: un \qty{80}{\percent} para entrenamiento, un
+\qty{10}{\percent} para validación o prueba de desarrollo (\emph{development
+    test set}), empleado para comparar modelos y tomar decisiones de diseño, y el
+\qty{10}{\percent} restante como prueba final (\emph{final test set}),
+reservado exclusivamente para evaluar el modelo definitivo. Sobre las
+\num{25893} instancias disponibles, esto supone aproximadamente \num{20714},
+\num{2589} y \num{2590} instancias, respectivamente.
+
+\subsection{Conjunto de datos}
+\label{sec:dataset}
+
+Se utiliza el conjunto de datos \emph{Airline Passenger Satisfaction},
+procedente de Kaggle, que es a su vez una adaptación para clasificación de un
+conjunto de datos previo de satisfacción de clientes. Contiene los resultados de
+una encuesta de satisfacción de pasajeros de una aerolínea. El fichero original
+(\texttt{SatisfactionRawDataset.csv}) consta de \num{25976} instancias y
+$25$ columnas: un índice sin nombre (\var{Unnamed: 0}), un identificador del
+pasajero (\var{id}), $22$ variables predictoras y la variable objetivo
+\var{satisfaction}. La Tabla~\ref{tab:variables} resume las variables
+predictoras originales y el tratamiento que reciben durante la preparación.
+
+\begin{table}[htbp]
+    \centering
+    \small
+    \caption{Variables del conjunto de datos original y tratamiento aplicado en
+        el notebook de preparación. Los rangos corresponden a los valores observados
+        en el conjunto de datos.}
+    \label{tab:variables}
+    \begin{tabularx}{\linewidth}{@{}l l X@{}}
+        \toprule
+        \textbf{Variable(s)}                            & \textbf{Tipo y rango}                                     & \textbf{Tratamiento}                                                          \\
+        \midrule
+        \var{Gender}                                    & Categórica (\emph{female}, \emph{male})                   & One-hot (2 columnas)                                                          \\
+        \var{Customer Type}                             & Categórica (\emph{loyal}, \emph{disloyal customer})       & One-hot (2 columnas)                                                          \\
+        \var{Type of Travel}                            & Categórica (\emph{business}, \emph{personal travel})      & One-hot (2 columnas)                                                          \\
+        \var{Class}                                     & Categórica (\emph{business}, \emph{eco}, \emph{eco plus}) & One-hot (3 columnas)                                                          \\
+        \midrule
+        \var{Age}                                       & Entera, de $7$ a $85$ años                                & Normalización min-max                                                         \\
+        \var{Flight Distance}                           & Entera, de $31$ a casi \num{5000}                         & Recorte superior en \num{3700} y min-max                                      \\
+        \var{Departure Delay in Minutes}                & Entera, de $0$ a más de \num{1000}                        & Recorte superior en $30$ y min-max                                            \\
+        \var{Arrival Delay in Minutes}                  & Real, de $0$ a más de \num{1000}; 83 nulos                & Eliminación de nulos, conversión a entero, recorte superior en $30$ y min-max \\
+        \midrule
+        14 valoraciones de servicios\textsuperscript{a} & Ordinal, escala de $0$ a $5$\textsuperscript{b}           & Normalización min-max                                                         \\
+        \midrule
+        \var{satisfaction} (objetivo)                   & Categórica binaria                                        & Codificación $\{0,1\}$                                                        \\
+        \bottomrule
+    \end{tabularx}
+
+    \vspace{4pt}
+    \begin{minipage}{\linewidth}
+        \footnotesize
+        \textsuperscript{a}\,\var{Inflight wifi service}, \var{Departure/Arrival
+            time convenient}, \var{Ease of Online booking}, \var{Gate location},
+        \var{Food and drink}, \var{Online boarding}, \var{Seat comfort},
+        \var{Inflight entertainment}, \var{On-board service}, \var{Leg room
+            service}, \var{Baggage handling}, \var{Checkin service}, \var{Inflight
+            service} y \var{Cleanliness}.\\
+        \textsuperscript{b}\,En algunas valoraciones, como \var{Gate location} o
+        \var{Seat comfort}, el valor mínimo observado es $1$ en lugar de $0$.
+    \end{minipage}
+\end{table}
+
+Las variables pueden agruparse en tres bloques: (i) el \emph{perfil del pasajero
+    y del viaje} (\var{Gender}, \var{Customer Type}, \var{Age}, \var{Type of
+    Travel} y \var{Class}); (ii) las \emph{características operativas del vuelo}
+(\var{Flight Distance} y los retrasos de salida y llegada); y (iii) las
+\emph{valoraciones subjetivas} de catorce servicios, que constituyen la mayor
+parte de los predictores y que describen la experiencia del pasajero desde la
+reserva en línea hasta la limpieza del avión.
+
+\subsection{Limpieza y preparación de los datos}
+\label{sec:preparacion}
+
+El notebook \texttt{PreparingSatisfactionDataset.ipynb} transforma el conjunto
+de datos original en dos ficheros listos para el entrenamiento:
+\begin{itemize}
+    \item \texttt{SatisfactionPreparedCleanAttributes.csv}: matriz de atributos
+          de dimensión $\num{25893} \times 27$, cuya fila $p$ es el ejemplo
+          $x^{(p)}$;
+    \item \texttt{SatisfactionBinaryEncodedClasses.csv}: salidas deseadas
+          $t^{(p)} \in \{0,1\}$, una por ejemplo (columna \var{Satisfaction}).
+\end{itemize}
+Las operaciones realizadas, en orden, son las siguientes:
+
+\begin{enumerate}
+    \item \textbf{Tratamiento de valores ausentes.} La única variable con valores
+          nulos es \var{Arrival Delay in Minutes}, con $83$ instancias
+          (\qty{0.32}{\percent} del total). Dado su escaso número, se eliminan estas
+          instancias y la variable se convierte a tipo entero, quedando
+          \num{25893} instancias.
+
+    \item \textbf{Eliminación de variables sin valor predictivo.} Se descartan
+          \var{Unnamed: 0} e \var{id}, que son meros identificadores de fila y de
+          pasajero.
+
+    \item \textbf{Homogeneización de etiquetas.} Las variables cualitativas se
+          pasan a minúsculas y se eliminan los espacios sobrantes, evitando
+          inconsistencias como \emph{Loyal Customer} frente a \emph{disloyal Customer}
+          en el fichero original.
+
+    \item \textbf{Tratamiento de valores atípicos.} Los diagramas de caja de la
+          Figura~\ref{fig:outliers} (fila superior) muestran distribuciones muy
+          asimétricas con colas largas: \var{Flight Distance} presenta valores atípicos
+          por encima de unos \num{3700}, y ambos retrasos presentan valores atípicos
+          que superan los \num{1000} minutos, con la mediana en $0$. En lugar de
+          eliminar instancias, se recortan (\emph{clipping}) los valores por arriba:
+          \var{Flight Distance} a \num{3700} y los dos retrasos a $30$ minutos
+          (Figura~\ref{fig:outliers}, fila inferior).
+
+    \item \textbf{Codificación de variables cualitativas.} Como ninguna de las
+          variables categóricas establece un orden entre sus valores, se codifican
+          mediante \emph{one-hot encoding} sin eliminar ninguna categoría
+          (\texttt{drop\_first=False}). Las $4$ variables categóricas dan lugar a
+          $9$ columnas binarias, que junto a las $18$ variables numéricas suman los
+          $27$ atributos de entrada. La variable objetivo se codifica como
+          \emph{satisfied}~$\to 1$ y \emph{neutral or dissatisfied}~$\to 0$.
+
+    \item \textbf{Barajado} aleatorio de las instancias, para eliminar cualquier
+          ordenación presente en el fichero original antes de la posterior partición.
+
+    \item \textbf{Separación} vertical en los atributos $x^{(p)}$ y las salidas
+          deseadas $t^{(p)}$ de cada ejemplo.
+
+    \item \textbf{Normalización min-max} de todos los atributos al intervalo
+          $[0,1]$,
+          \begin{equation}
+              {x'}_{j}^{(p)} = \frac{x_{j}^{(p)} - \min_{q} x_{j}^{(q)}}
+              {\max_{q} x_{j}^{(q)} - \min_{q} x_{j}^{(q)}},
+          \end{equation}
+          donde $x_{j}^{(p)}$ es el valor del atributo $j \in \{1, \dots, n_x\}$
+          en el ejemplo $p$, y el mínimo y el máximo se calculan sobre todas las
+          instancias $q$ del conjunto de datos. Se opta por esta normalización en
+          lugar de la estandarización, ya que esta última no acota los valores a un
+          rango concreto, lo que puede resultar problemático para el entrenamiento de
+          redes neuronales.
+\end{enumerate}
+
+\begin{figure}[htbp]
+    \centering
+    \begin{subfigure}{0.32\linewidth}
+        \includegraphics[width=\linewidth]{boxplot_flight_distance_antes.png}
+        \caption{\var{Flight Distance} (original)}
+    \end{subfigure}\hfill
+    \begin{subfigure}{0.32\linewidth}
+        \includegraphics[width=\linewidth]{boxplot_departure_delay_antes.png}
+        \caption{\var{Departure Delay} (original)}
+    \end{subfigure}\hfill
+    \begin{subfigure}{0.32\linewidth}
+        \includegraphics[width=\linewidth]{boxplot_arrival_delay_antes.png}
+        \caption{\var{Arrival Delay} (original)}
+    \end{subfigure}
+
+    \vspace{6pt}
+    \begin{subfigure}{0.32\linewidth}
+        \includegraphics[width=\linewidth]{boxplot_flight_distance_despues.png}
+        \caption{\var{Flight Distance} (recortada)}
+    \end{subfigure}\hfill
+    \begin{subfigure}{0.32\linewidth}
+        \includegraphics[width=\linewidth]{boxplot_departure_delay_despues.png}
+        \caption{\var{Departure Delay} (recortada)}
+    \end{subfigure}\hfill
+    \begin{subfigure}{0.32\linewidth}
+        \includegraphics[width=\linewidth]{boxplot_arrival_delay_despues.png}
+        \caption{\var{Arrival Delay} (recortada)}
+    \end{subfigure}
+    \caption{Diagramas de caja de las variables con valores atípicos antes
+        (arriba) y después (abajo) del recorte superior. Figuras obtenidas de la
+        ejecución del notebook de preparación de datos.}
+    \label{fig:outliers}
+\end{figure}
+
+\subsection{Análisis de los resultados de la preparación de datos}
+\label{sec:analisis}
+
+A partir de las salidas del notebook se extraen las siguientes conclusiones,
+relevantes tanto para entender el problema como para orientar el diseño de la
+red.
+
+\paragraph{Calidad de los datos.} El conjunto de datos es prácticamente
+completo: solo el \qty{0.32}{\percent} de las instancias presenta algún valor
+ausente, por lo que su eliminación no introduce un sesgo apreciable ni reduce
+de forma significativa el tamaño del conjunto. Como alternativa, dada la fuerte
+correlación entre \var{Arrival Delay in Minutes} y \var{Departure Delay in
+    Minutes} ($r = 0{,}84$, véase la Figura~\ref{fig:heatmap}), estos valores
+podrían haberse imputado a partir del retraso de salida, aunque con tan pocas
+instancias afectadas la diferencia sería irrelevante.
+
+\paragraph{Tratamiento de valores atípicos.} Recortar los valores extremos en
+lugar de eliminar las instancias que los contienen es una decisión acertada por
+dos motivos. Por un lado, se conservan todas las instancias y, con ellas, la
+información del resto de atributos de esos pasajeros, que no tienen por qué ser
+anómalos. Por otro, el recorte es casi un requisito para que la normalización
+min-max posterior resulte útil: como esta divide entre el rango de cada
+atributo, sin recorte el máximo de los retrasos superaría los \num{1000}
+minutos y un retraso de $12$ minutos (el tercer cuartil de \var{Departure Delay
+    in Minutes}) quedaría en torno a $0{,}01$. La práctica totalidad de las
+instancias se concentraría así en una franja muy estrecha próxima a $0$, y la
+red apenas podría distinguirlas. Tras el recorte, en cambio, los valores
+habituales ocupan todo el intervalo $[0,1]$. El recorte solo es necesario por
+arriba, ya que las tres variables tienen un mínimo natural ($0$ minutos de
+retraso y $31$ de distancia) y sus colas largas están únicamente a la derecha.
+
+En cuanto al umbral elegido, el texto del notebook
+indica que los retrasos superiores a $180$ minutos son atípicos, pero el
+código los recorta a $30$ minutos. Este segundo umbral coincide con el límite
+superior de los bigotes del diagrama de caja según el criterio de Tukey,
+$Q_3 + 1{,}5\,\mathrm{IQR}$, donde $Q_1$ y $Q_3$ son el primer y el tercer
+cuartil y $\mathrm{IQR} = Q_3 - Q_1$ es el rango intercuartílico: para \var{Departure Delay in Minutes}, con
+$Q_1 = 0$ y $Q_3 = 12$, el límite es exactamente $30$; para \var{Arrival Delay
+    in Minutes}, con $Q_3 = 13$, es $32{,}5$; y para \var{Flight Distance}, con
+$Q_1 = 414$ y $Q_3 = \num{1744}$, es \num{3739}, muy próximo al umbral de
+\num{3700} empleado. El recorte tiene una consecuencia que conviene tener
+presente: todos los retrasos superiores a media hora pasan a ser
+indistinguibles para la red. Dado que más de la mitad de los vuelos no sufre
+retraso (mediana igual a $0$) y que la correlación lineal de ambos retrasos con
+la satisfacción es muy débil ($-0{,}08$ y $-0{,}10$), cabe esperar que esta
+pérdida de información tenga un impacto reducido en el acierto.
+
+\paragraph{Distribución de clases.} Tras la limpieza hay \num{14528} pasajeros
+neutrales o insatisfechos (\qty{56.11}{\percent}) y \num{11365} satisfechos
+(\qty{43.89}{\percent}). Aunque el notebook indica que las clases deberían
+estar equilibradas, existe un ligero desequilibrio a favor de la clase
+negativa. No es lo bastante acusado como para requerir técnicas de remuestreo
+ni para invalidar el acierto como métrica, pero sí fija una referencia
+importante: un clasificador trivial que prediga siempre la clase mayoritaria
+obtendría un acierto del \qty{56.11}{\percent}. Por tanto, el margen útil de
+mejora se sitúa entre este \qty{56.11}{\percent} y el \qty{97}{\percent}
+asociado al error Bayesiano, y cualquier modelo intermedio debe superar
+claramente la primera cifra para considerarse que aprende algo. Además, el
+análisis de la matriz de confusión del modelo final permitirá comprobar si el
+desequilibrio se traduce en más errores sobre la clase minoritaria.
+
+\paragraph{Relación de los atributos con la satisfacción.} La
+fila \var{satisfaction} de la matriz de correlación de la
+Figura~\ref{fig:heatmap} recoge el coeficiente de correlación de Pearson de
+cada uno de los $27$ atributos con la variable objetivo. Las correlaciones
+positivas más intensas corresponden a \var{Class\_business} ($0{,}50$),
+\var{Online boarding} ($0{,}49$), \var{Type of Travel\_business travel}
+($0{,}45$), \var{Inflight entertainment} ($0{,}40$) y \var{Seat comfort}
+($0{,}35$), y, en sentido negativo, a viajar por motivos personales
+($-0{,}45$) o en clase económica ($-0{,}44$). Resulta lógico que viajar en clase \emph{business}, habitual en los viajes de
+trabajo, se asocie a una mayor satisfacción, ya que ofrece más comodidad y
+mejor servicio, y que la clase económica, más frecuente en los viajes
+personales, se asocie a una menor satisfacción por sus condiciones más
+modestas. También es razonable que un embarque en línea ágil, un buen
+entretenimiento a bordo y un asiento cómodo den lugar a pasajeros más
+satisfechos. Al no poder asumirse causalidad, estas interpretaciones podrían
+ser incorrectas. En el extremo opuesto,
+\var{Gender} ($\pm 0{,}01$) y \var{Gate location} ($-0{,}02$) no muestran
+prácticamente relación lineal con la variable objetivo. Llama la atención la
+correlación ligeramente negativa de \var{Departure/Arrival time convenient}
+($-0{,}07$), que puede explicarse por su asociación con los viajes personales
+($0{,}25$), a su vez asociados a una menor satisfacción. Este caso, al igual que
+el de \var{Flight Distance} ($0{,}30$), muy relacionada con viajar en clase
+\emph{business} ($0{,}47$), ilustra además que la correlación marginal de un
+atributo no refleja una relación aislada: parte de ella puede deberse a
+variables de confusión.
+
+La conclusión principal de este análisis es que \emph{ningún atributo por sí
+    solo explica linealmente la satisfacción}: la correlación máxima en valor
+absoluto es de $0{,}50$, por lo que el mejor atributo, con un ajuste lineal,
+solo explica en torno a un \qty{25}{\percent} de la varianza de la
+variable objetivo ($r^2 \approx 0{,}25$). Esto sugiere que alcanzar aciertos
+próximos al \qty{97}{\percent} requerirá combinar muchos atributos y capturar
+posibles relaciones no lineales, lo que motiva el uso de una red de neuronas
+profunda. Por el mismo motivo, no se descartan los atributos con correlación
+casi nula: la ausencia de correlación lineal no excluye que aporten
+información, solos o combinados con otros.
+
+\paragraph{Redundancia entre atributos.} La matriz de correlación completa
+(Figura~\ref{fig:heatmap}) revela grupos de atributos fuertemente
+correlacionados entre sí. A continuación se recogen todos los pares con
+$|r| \geq 0{,}35$, salvo los pares complementarios de la codificación one-hot,
+que se comentan después:
+\begin{itemize}
+    \item los dos \emph{retrasos} ($0{,}84$), ya que un retraso en la salida
+          suele trasladarse a la llegada;
+    \item los servicios \emph{previos al vuelo y en línea}: \var{Inflight wifi
+              service} y \var{Ease of Online booking} ($0{,}71$), que junto con
+          \var{Gate location} y \var{Departure/Arrival time convenient} forman un
+          bloque con correlaciones entre $0{,}35$ y $0{,}47$. \var{Online
+              boarding} se asocia también con \var{Inflight wifi service}
+          ($0{,}46$) y con \var{Ease of Online booking} ($0{,}41$). La wifi a
+          bordo, la reserva y el embarque en línea dependen de los servicios
+          digitales de la aerolínea, y la ubicación de la puerta y la conveniencia
+          del horario forman parte de la logística previa al vuelo;
+    \item los servicios de \emph{confort a bordo}: \var{Food and drink},
+          \var{Seat comfort}, \var{Inflight entertainment} y \var{Cleanliness}
+          (entre $0{,}58$ y $0{,}70$), a los que se suma \var{Online boarding} a
+          través de \var{Seat comfort} ($0{,}42$). Estos servicios reflejan la
+          calidad general de la cabina, y es posible también que el pasajero los
+          valore de forma parecida porque los percibe juntos, guiado por una
+          impresión global;
+    \item los servicios de \emph{atención y equipaje}: \var{On-board service},
+          \var{Baggage handling} e \var{Inflight service} (entre $0{,}53$ y $0{,}63$),
+          con los que \var{Leg room service} guarda una relación más moderada
+          (entre $0{,}37$ y $0{,}38$). \var{Inflight entertainment} también se
+          correlaciona con estos tres servicios (entre $0{,}38$ y $0{,}41$) y
+          actúa como puente con el grupo de confort. Todos ellos dependen
+          principalmente del personal de la aerolínea;
+    \item el \emph{perfil del viaje}: \var{Class\_business} y \var{Class\_eco}
+          ($-0{,}86$); \var{Type of Travel\_business travel} con
+          \var{Class\_business} ($0{,}55$) y con \var{Class\_eco} ($-0{,}50$); y
+          \var{Flight Distance} con \var{Class\_business} ($0{,}47$) y con
+          \var{Class\_eco} ($-0{,}40$). Los pares con \var{Type of
+              Travel\_personal travel} tienen los mismos valores con el signo
+          cambiado. Quien viaja por trabajo suele hacerlo en clase
+          \emph{business}, más habitual en los vuelos largos, y la fuerte
+          correlación negativa entre \var{Class\_business} y \var{Class\_eco}
+          se debe a que son categorías excluyentes que, entre ambas, agrupan a la
+          gran mayoría de los pasajeros.
+\end{itemize}
+Además, al no eliminar ninguna categoría en la codificación one-hot, las
+variables binarias \var{Gender}, \var{Customer Type} y \var{Type of Travel}
+generan pares de columnas perfectamente anticorrelacionadas ($r = -1$), pues
+una es el complemento de la otra. Esta redundancia no impide el entrenamiento
+de una red neuronal, que no requiere invertir ninguna matriz de diseño, pero sí
+indica que la dimensionalidad efectiva de los datos es menor que $27$: el
+problema parece gobernado por unos pocos factores latentes (perfil del viaje,
+servicios en línea, confort, atención a bordo y retrasos). Es razonable esperar,
+por tanto, que no sean necesarias redes excesivamente anchas y que las capas
+ocultas puedan aprender representaciones compactas de estos factores. En
+cualquier caso, igual que en el párrafo anterior, las interpretaciones
+propuestas podrían ser incorrectas, ya que la correlación no permite asumir
+causalidad.
+
+\paragraph{Uso de \texttt{drop\_first}.} Cabe preguntarse si habría convenido
+codificar con \texttt{drop\_first=True}, que elimina la primera categoría de
+cada variable y la representa implícitamente con todas las columnas restantes a
+cero. Se obtendrían $23$ atributos en lugar de $27$ y desaparecerían las
+dependencias lineales exactas entre columnas. Esta ventaja es relevante, sobre
+todo, en modelos lineales con término independiente, donde la redundancia hace
+singular la matriz que hay que invertir (la conocida \emph{trampa de las
+    variables ficticias}). Una red neuronal entrenada por descenso por gradiente no
+invierte ninguna matriz, de modo que las columnas redundantes solo añaden unos
+pocos pesos en la primera capa oculta (uno por neurona y columna) sin dificultar
+el aprendizaje. Además, en cualquiera de las cuatro variables, eliminar una
+columna obliga a elegir una categoría de referencia arbitraria, codificada con
+ceros. Esto rompe la simetría entre categorías y, si se aplica regularización
+sobre los pesos, hace que la penalización dependa de esa elección. Por tanto,
+consideramos que no habría convenido más usar \texttt{drop\_first=True}: el
+beneficio sería marginal y su efecto previsible sobre el acierto, despreciable,
+mientras que la codificación completa trata todas las categorías por igual.
+
+\paragraph{Codificación de la variable objetivo.} Codificar \var{satisfaction}
+en una única columna con valores $t^{(p)} \in \{0,1\}$ es la representación
+adecuada para el modelo planteado: coincide con el rango de la única neurona
+de salida sigmoide, cuya salida $y^{(p)}$ se interpreta como
+$P\big(t^{(p)} = 1 \mid x^{(p)}\big)$, y es exactamente la forma que requiere
+la entropía cruzada binaria de la ecuación~\eqref{eq:perdida}. Una codificación one-hot con
+dos columnas sería redundante y exigiría
+dos neuronas de salida con Softmax para un problema que solo tiene un grado de
+libertad.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\linewidth]{heatmap_correlacion.png}
+    \caption{Matriz de correlación de Pearson entre todas las variables
+        (atributos codificados y variable objetivo), obtenida de la ejecución del
+        notebook de preparación de datos.}
+    \label{fig:heatmap}
+\end{figure}
+
+\paragraph{Normalización.} La normalización min-max deja todos los atributos en
+$[0,1]$, con escalas comparables entre sí, lo que favorece un entrenamiento
+estable mediante descenso por gradiente, ya que ningún atributo domina el
+\emph{net} de las neuronas de la primera capa oculta por el mero hecho de tener
+una escala mayor. Además, frente a la estandarización, la normalización min-max
+deja intactas las columnas binarias de la codificación one-hot, cuyo mínimo y
+máximo son $0$ y $1$, de modo que siguen siendo indicadores $\{0,1\}$; la
+estandarización las transformaría en dos valores arbitrarios que dependen de la
+frecuencia de cada categoría. Conviene señalar, no obstante, dos matices. En
+primer lugar, como las valoraciones no comparten exactamente el mismo rango
+observado (unas van de $0$ a $5$ y otras de $1$ a $5$), una misma puntuación
+se transforma en valores distintos según la variable: por ejemplo, un $3$ pasa
+a $0{,}6$ en \var{Inflight wifi service} y a $0{,}5$ en \var{Seat comfort}. La
+red puede compensarlo con sus pesos, pero implica que los valores normalizados
+no son directamente comparables entre valoraciones. En segundo lugar, tanto el
+recorte de atípicos como la normalización se calculan sobre el conjunto de
+datos completo, antes de su partición en entrenamiento, validación y prueba.
+En sentido estricto, esto supone una pequeña fuga de información
+(\emph{data leakage}), ya que los parámetros de la transformación se ven
+influidos por instancias que después se usarán para evaluar. En este caso su
+efecto es previsiblemente despreciable, puesto que las valoraciones y las
+variables binarias tienen límites fijos y las variables continuas quedan
+acotadas por el recorte, pero en un sistema real estas transformaciones
+deberían ajustarse únicamente con el conjunto de entrenamiento.
+
+\paragraph{Reproducibilidad.} El barajado del notebook
+(\texttt{dataset.sample(frac=1)}) no fija una semilla aleatoria, por lo que
+cada ejecución produce un orden distinto de las instancias y, en consecuencia,
+particiones distintas. Para que los experimentos sean comparables entre sí y
+reproducibles, todos los modelos de este trabajo se entrenan y evalúan sobre
+los mismos ficheros \texttt{.csv} generados en una única ejecución del notebook.
+
+\paragraph{Resto de operaciones.} Las operaciones del preprocesado que no se
+han comentado en este apartado se consideran adecuadas por los motivos
+expuestos en el notebook y en el apartado~\ref{sec:preparacion}.
+
+\subsection{Implicaciones para el diseño de la red}
+\label{sec:implicaciones}
+
+Del análisis anterior se derivan las condiciones de partida del proceso de
+diseño descrito en la Sección~3:
+\begin{itemize}
+    \item La red recibe $n_x = 27$ entradas en $[0,1]$ y tiene una única neurona de
+          salida sigmoide, entrenada con entropía cruzada binaria.
+    \item El acierto debe situarse entre el \qty{56.11}{\percent} del
+          clasificador trivial y el \qty{97}{\percent} que marca el error Bayesiano;
+          la distancia del error de entrenamiento a este último mide el sesgo
+          evitable, mientras que la varianza se mide por la diferencia entre los
+          errores de validación y de entrenamiento.
+    \item La relación entre atributos y salida no se explica con un único
+          predictor ni de forma puramente lineal, lo que motiva el uso de capas ocultas
+          con activaciones no lineales; la redundancia entre atributos sugiere que no
+          son necesarias capas excesivamente anchas.
+    \item El conjunto de prueba final, de unas \num{2590} instancias, tiene una
+          resolución limitada: cada error equivale a unos $0{,}04$ puntos
+          porcentuales de acierto, y para un acierto en torno al \qty{97}{\percent}
+          el error estándar de la estimación es de aproximadamente
+          $\sqrt{0{,}97 \cdot 0{,}03 / 2590} \approx 0{,}34$ puntos porcentuales
+          (desviación típica de la proporción de aciertos, modelando el número de
+          aciertos como una binomial con probabilidad $0{,}97$ sobre $2590$
+          ejemplos; un intervalo de confianza del \qty{95}{\percent} de unos $\pm 0{,}66$
+          puntos). Lo mismo ocurre con el conjunto de validación, de tamaño similar,
+          por lo que diferencias entre modelos del orden de pocas décimas no deben
+          considerarse concluyentes.
+\end{itemize}
+
+\end{document}
