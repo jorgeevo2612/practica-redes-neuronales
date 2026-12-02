@@ -384,11 +384,11 @@ positivas más intensas corresponden a \var{Class\_business} ($0{,}50$),
 \var{Online boarding} ($0{,}49$), \var{Type of Travel\_business travel}
 ($0{,}45$), \var{Inflight entertainment} ($0{,}40$) y \var{Seat comfort}
 ($0{,}35$), y, en sentido negativo, a viajar por motivos personales
-($-0{,}45$) o en clase económica ($-0{,}44$). Resulta lógico que viajar en clase \emph{business}, habitual en los viajes de
-trabajo, se asocie a una mayor satisfacción, ya que ofrece más comodidad y
-mejor servicio, y que la clase económica, más frecuente en los viajes
+($-0{,}45$) o en clase económica ($-0{,}44$). Parece lógico que viajar en clase \emph{business}, habitual en los viajes de
+trabajo, se asocie a una mayor satisfacción, ya que ofrece más
+comodidad y mejor servicio; y que la clase económica, más frecuente en los viajes
 personales, se asocie a una menor satisfacción por sus condiciones más
-modestas. También es razonable que un embarque en línea ágil, un buen
+modestas. También es plausible que un embarque en línea ágil, un buen
 entretenimiento a bordo y un asiento cómodo den lugar a pasajeros más
 satisfechos. Al no poder asumirse causalidad, estas interpretaciones podrían
 ser incorrectas. En el extremo opuesto,
@@ -419,56 +419,60 @@ correlacionados entre sí. A continuación se recogen todos los pares con
 $|r| \geq 0{,}35$, salvo los pares complementarios de la codificación one-hot,
 que se comentan después:
 \begin{itemize}
-    \item los dos \emph{retrasos} ($0{,}84$), ya que un retraso en la salida
-          suele trasladarse a la llegada;
-    \item los servicios \emph{previos al vuelo y en línea}: \var{Inflight wifi
-              service} y \var{Ease of Online booking} ($0{,}71$), que junto con
-          \var{Gate location} y \var{Departure/Arrival time convenient} forman un
-          bloque con correlaciones entre $0{,}35$ y $0{,}47$. \var{Online
+    \item \emph{Retrasos.} Los retrasos de salida y de llegada están
+          fuertemente correlacionados ($0{,}84$), probablemente porque un retraso
+          en la salida suele trasladarse a la llegada.
+    \item \emph{Servicios previos al vuelo y en línea.} \var{Inflight wifi
+              service} y \var{Ease of Online booking} están muy correlacionados
+          ($0{,}71$) y, junto con \var{Gate location} y
+          \var{Departure/Arrival time convenient}, forman un bloque con correlaciones entre $0{,}35$ y $0{,}47$. \var{Online
               boarding} se asocia también con \var{Inflight wifi service}
-          ($0{,}46$) y con \var{Ease of Online booking} ($0{,}41$). La wifi a
-          bordo, la reserva y el embarque en línea dependen de los servicios
-          digitales de la aerolínea, y la ubicación de la puerta y la conveniencia
-          del horario forman parte de la logística previa al vuelo;
-    \item los servicios de \emph{confort a bordo}: \var{Food and drink},
+          ($0{,}46$) y con \var{Ease of Online booking} ($0{,}41$). Posiblemente se debe a que tanto la calidad el wifi a bordo, como de la reserva y del embarque en línea dependen de la calidad de los
+          servicios digitales de la aerolínea (que suele ser consistente entre los servicios de este tipo dentro de la aerolínea); y la de la ubicación de la puerta y de la
+          conveniencia del horario, de la calidad de logística previa al vuelo de la aerolínea (que también suele ser consistente), que probablemente también tenga que ver con estos servicios digitales.
+    \item \emph{Servicios de confort a bordo.} \var{Food and drink},
           \var{Seat comfort}, \var{Inflight entertainment} y \var{Cleanliness}
-          (entre $0{,}58$ y $0{,}70$), a los que se suma \var{Online boarding} a
-          través de \var{Seat comfort} ($0{,}42$). Estos servicios reflejan la
-          calidad general de la cabina, y es posible también que el pasajero los
-          valore de forma parecida porque los percibe juntos, guiado por una
-          impresión global;
-    \item los servicios de \emph{atención y equipaje}: \var{On-board service},
-          \var{Baggage handling} e \var{Inflight service} (entre $0{,}53$ y $0{,}63$),
-          con los que \var{Leg room service} guarda una relación más moderada
+          presentan correlaciones entre $0{,}58$ y $0{,}70$, y a ellos se suma \var{Online boarding} a
+          través de \var{Seat comfort} ($0{,}42$). Probablemente se deba a que la calidad de todos estos servicios depende de la calidad global de este tipo de servicios de la aerolínea (que también suele ser consistente).
+    \item \emph{Servicios de atención y equipaje.} \var{On-board service},
+          \var{Baggage handling} e \var{Inflight service} presentan correlaciones
+          entre $0{,}53$ y $0{,}63$, y con ellos \var{Leg room service} guarda una relación más moderada
           (entre $0{,}37$ y $0{,}38$). \var{Inflight entertainment} también se
           correlaciona con estos tres servicios (entre $0{,}38$ y $0{,}41$) y
-          actúa como puente con el grupo de confort. Todos ellos dependen
-          principalmente del personal de la aerolínea;
-    \item el \emph{perfil del viaje}: \var{Class\_business} y \var{Class\_eco}
-          ($-0{,}86$); \var{Type of Travel\_business travel} con
-          \var{Class\_business} ($0{,}55$) y con \var{Class\_eco} ($-0{,}50$); y
-          \var{Flight Distance} con \var{Class\_business} ($0{,}47$) y con
+          actúa como puente con el grupo de confort. Probablemente aplique la misma explicación que en el grupo anterior.
+    \item \emph{Perfil del viaje.} Se correlacionan negativamente \var{Class\_business}
+          y \var{Class\_eco} ($-0{,}86$); \var{Type of Travel\_business travel}
+          lo hace positivamente con \var{Class\_business} ($0{,}55$) y
+          negativamente con \var{Class\_eco} ($-0{,}50$); y \var{Flight Distance},
+          positivamente con \var{Class\_business} ($0{,}47$) y negativamente con
           \var{Class\_eco} ($-0{,}40$). Los pares con \var{Type of
               Travel\_personal travel} tienen los mismos valores con el signo
-          cambiado. Quien viaja por trabajo suele hacerlo en clase
-          \emph{business}, más habitual en los vuelos largos, y la fuerte
+          cambiado. Parece lógico en los vuelos largos (en los que es más importante la comodidad) y/o por trabajo, se escoja la
+          clase \emph{business}; al contrario que en los cortos y/o personales, donde es más lógico escoger la clase eco, con menos comodidades. La fuerte
           correlación negativa entre \var{Class\_business} y \var{Class\_eco}
           se debe a que son categorías excluyentes que, entre ambas, agrupan a la
           gran mayoría de los pasajeros.
 \end{itemize}
+
+Cabe destacar, igual que en el párrafo anterior, que las interpretaciones
+propuestas podrían ser incorrectas, ya que la correlación no permite asumir
+causalidad.
+
 Además, al no eliminar ninguna categoría en la codificación one-hot, las
 variables binarias \var{Gender}, \var{Customer Type} y \var{Type of Travel}
 generan pares de columnas perfectamente anticorrelacionadas ($r = -1$), pues
-una es el complemento de la otra. Esta redundancia no impide el entrenamiento
-de una red neuronal, que no requiere invertir ninguna matriz de diseño, pero sí
-indica que la dimensionalidad efectiva de los datos es menor que $27$: el
-problema parece gobernado por unos pocos factores latentes (perfil del viaje,
-servicios en línea, confort, atención a bordo y retrasos). Es razonable esperar,
-por tanto, que no sean necesarias redes excesivamente anchas y que las capas
-ocultas puedan aprender representaciones compactas de estos factores. En
-cualquier caso, igual que en el párrafo anterior, las interpretaciones
-propuestas podrían ser incorrectas, ya que la correlación no permite asumir
-causalidad.
+una es el complemento de la otra. Lo mismo ocurre, aunque sin correlaciones de
+$-1$ por pares, con las tres columnas de \var{Class}, que siempre suman $1$;
+las implicaciones de esta codificación se analizan en el párrafo siguiente.
+Estas cuatro dependencias lineales exactas hacen que los $27$ atributos
+abarquen, como máximo, $23$ dimensiones linealmente independientes. Las
+correlaciones parciales de los grupos anteriores, en cambio, no reducen la
+dimensionalidad en sentido estricto, pero sí sugieren que buena parte de la
+variabilidad de los datos se concentra en unos pocos factores (los de los grupos mencionados). Si así fuera,
+no serían necesarias redes excesivamente anchas, y las capas ocultas podrían
+aprender representaciones compactas de estos factores, aunque confirmarlo
+requeriría un análisis específico, como un análisis de componentes
+principales.
 
 \paragraph{Uso de \texttt{drop\_first}.} Cabe preguntarse si habría convenido
 codificar con \texttt{drop\_first=True}, que elimina la primera categoría de
