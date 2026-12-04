@@ -36,6 +36,29 @@
 % Nombres de variables del conjunto de datos
 \newcommand{\var}[1]{\textit{#1}}
 
+% Curvas de entrenamiento en una cuadrícula de dos columnas.
+\newcommand{\curva}[2]{%
+    \begin{subfigure}{0.49\linewidth}
+        \includegraphics[width=\linewidth]{entrenamiento/#1.png}
+        \caption{#2}
+    \end{subfigure}}
+
+\newenvironment{tablaexp}[2]{%
+    \begin{table}[!htbp]
+    \centering
+    \footnotesize
+    \setlength{\tabcolsep}{4pt}
+    \caption{#1}
+    \label{#2}
+    \begin{tabular}{@{}l r r r r r r r r@{}}
+        \toprule
+        & \textbf{Épocas} & \textbf{Época} & \textbf{Error} & \textbf{Error} & \textbf{Sesgo} & \textbf{Brecha} & \textbf{Acierto} & \textbf{Tiempo} \\
+        \textbf{Modelo} & & \textbf{restaur.} & \textbf{ent. (\%)} & \textbf{dev (\%)} & \textbf{(pp)} & \textbf{(pp)} & \textbf{dev (\%)} & \textbf{(s)} \\
+        \midrule}
+    {\bottomrule
+    \end{tabular}
+    \end{table}}
+
 \hypersetup{
   pdftitle  = {Práctica Temas 1 y 2: Proceso de construcción de una red neuronal para predecir la satisfacción de los pasajeros durante un vuelo},
   pdfauthor = {Grupo 12},
@@ -44,7 +67,7 @@
 \begin{document}
 
 % ===========================================================================
-% 1. PORTADA
+% PORTADA
 % ===========================================================================
 \begin{titlepage}
     \centering
@@ -80,14 +103,14 @@
 
     \vfill
 
-    {\large 1 de diciembre de 2026\par}
+    {\large 4 de diciembre de 2026\par}
 \end{titlepage}
 
 \tableofcontents
 \newpage
 
 % ===========================================================================
-% 2. INTRODUCCIÓN
+% 1. INTRODUCCIÓN
 % ===========================================================================
 \section{Introducción}
 \label{sec:introduccion}
@@ -114,7 +137,7 @@ donde $t^{(p)} \in \{0,1\}$ es la salida deseada del ejemplo $p$ y
 $n^{(p)} = W^{[L]} a^{(p)} + b^{[L]}$ es el \emph{net} de la neurona de salida,
 siendo $a^{(p)}$ la salida de la última capa oculta y $W^{[L]}$ y $b^{[L]}$
 los pesos y el sesgo de la capa de salida~$L$. La clase predicha es $1$ si
-$y^{(p)} \geq 0{,}5$ y $0$ en caso contrario. Por ello, la capa de salida
+$y^{(p)} > 0{,}5$ y $0$ en caso contrario. Por ello, la capa de salida
 consta de una única neurona con función de activación sigmoide $f$, la función
 de pérdida es la entropía cruzada binaria (\emph{binary cross-entropy}) y la
 función de coste es su promedio sobre los $m$ ejemplos de entrenamiento,
@@ -427,19 +450,22 @@ que se comentan después:
           ($0{,}71$) y, junto con \var{Gate location} y
           \var{Departure/Arrival time convenient}, forman un bloque con correlaciones entre $0{,}35$ y $0{,}47$. \var{Online
               boarding} se asocia también con \var{Inflight wifi service}
-          ($0{,}46$) y con \var{Ease of Online booking} ($0{,}41$). Posiblemente se debe a que tanto la calidad el wifi a bordo, como de la reserva y del embarque en línea dependen de la calidad de los
-          servicios digitales de la aerolínea (que suele ser consistente entre los servicios de este tipo dentro de la aerolínea); y la de la ubicación de la puerta y de la
-          conveniencia del horario, de la calidad de logística previa al vuelo de la aerolínea (que también suele ser consistente), que probablemente también tenga que ver con estos servicios digitales.
+          ($0{,}46$) y con \var{Ease of Online booking} ($0{,}41$). Posiblemente se debe a que la calidad del wifi a bordo, de la reserva y del embarque en línea
+          depende de los servicios digitales de la aerolínea, que suelen tener una calidad homogénea
+          entre sí; y la de la ubicación de la puerta y la conveniencia del horario, de su logística
+          previa al vuelo, probablemente relacionada también con esos servicios digitales.
     \item \emph{Servicios de confort a bordo.} \var{Food and drink},
           \var{Seat comfort}, \var{Inflight entertainment} y \var{Cleanliness}
           presentan correlaciones entre $0{,}58$ y $0{,}70$, y a ellos se suma \var{Online boarding} a
-          través de \var{Seat comfort} ($0{,}42$). Probablemente se deba a que la calidad de todos estos servicios depende de la calidad global de este tipo de servicios de la aerolínea (que también suele ser consistente).
+          través de \var{Seat comfort} ($0{,}42$). Probablemente se deba a que todos ellos dependen del nivel general de servicio a bordo de la
+          aerolínea, que también suele ser homogéneo.
     \item \emph{Servicios de atención y equipaje.} \var{On-board service},
           \var{Baggage handling} e \var{Inflight service} presentan correlaciones
           entre $0{,}53$ y $0{,}63$, y con ellos \var{Leg room service} guarda una relación más moderada
           (entre $0{,}37$ y $0{,}38$). \var{Inflight entertainment} también se
           correlaciona con estos tres servicios (entre $0{,}38$ y $0{,}41$) y
-          actúa como puente con el grupo de confort. Probablemente aplique la misma explicación que en el grupo anterior.
+          actúa como puente con el grupo de confort. Probablemente
+          se aplique la misma explicación que en el grupo anterior.
     \item \emph{Perfil del viaje.} Se correlacionan negativamente \var{Class\_business}
           y \var{Class\_eco} ($-0{,}86$); \var{Type of Travel\_business travel}
           lo hace positivamente con \var{Class\_business} ($0{,}55$) y
@@ -447,8 +473,9 @@ que se comentan después:
           positivamente con \var{Class\_business} ($0{,}47$) y negativamente con
           \var{Class\_eco} ($-0{,}40$). Los pares con \var{Type of
               Travel\_personal travel} tienen los mismos valores con el signo
-          cambiado. Parece lógico en los vuelos largos (en los que es más importante la comodidad) y/o por trabajo, se escoja la
-          clase \emph{business}; al contrario que en los cortos y/o personales, donde es más lógico escoger la clase eco, con menos comodidades. La fuerte
+          cambiado. Parece lógico que en los vuelos largos, donde la comodidad es más importante, o en
+          los viajes de trabajo se escoja la clase \emph{business}, y que en los cortos o personales
+          se prefiera la clase económica, con menos comodidades. La fuerte
           correlación negativa entre \var{Class\_business} y \var{Class\_eco}
           se debe a que son categorías excluyentes que, entre ambas, agrupan a la
           gran mayoría de los pasajeros.
@@ -543,15 +570,11 @@ particiones distintas. Para que los experimentos sean comparables entre sí y
 reproducibles, todos los modelos de este trabajo se entrenan y evalúan sobre
 los mismos ficheros \texttt{.csv} generados en una única ejecución del notebook.
 
-\paragraph{Resto de operaciones.} Las operaciones del preprocesado que no se
-han comentado en este apartado se consideran adecuadas por los motivos
-expuestos en el notebook y en el apartado~\ref{sec:preparacion}.
-
 \subsection{Implicaciones para el diseño de la red}
 \label{sec:implicaciones}
 
 Del análisis anterior se derivan las condiciones de partida del proceso de
-diseño descrito en la Sección~3:
+diseño descrito en la Sección~\ref{sec:diseno}:
 \begin{itemize}
     \item La red recibe $n_x = 27$ entradas en $[0,1]$ y tiene una única neurona de
           salida sigmoide, entrenada con entropía cruzada binaria.
@@ -576,5 +599,629 @@ diseño descrito en la Sección~3:
           por lo que diferencias entre modelos del orden de pocas décimas no deben
           considerarse concluyentes.
 \end{itemize}
+
+% ===========================================================================
+% 2. PROCESO DE DISEÑO
+% ===========================================================================
+\section{Proceso de diseño}
+\label{sec:diseno}
+
+El proceso se ha implementado en el notebook \texttt{TrainingSatisfactionModel.ipynb}
+y sigue la metodología vista en clase: se parte de una red sencilla, se mide el
+error, se diagnostica si domina el sesgo o la varianza y se aplica, en cada
+paso, un único cambio dirigido a reducir el problema dominante. En total se han
+realizado $24$ entrenamientos, organizados en dos unidades, igual que en el notebook, que corresponden a los
+temas 1 (arquitectura, activaciones, profundidad y tamaño de \emph{minibatch}) y
+2 (tasa de aprendizaje, optimizador, inicialización y regularización) de la
+asignatura.
+
+\subsection{Metodología común}
+\label{sec:metodologia}
+
+\paragraph{Entorno.} Los experimentos se ejecutan en CPU (AMD Ryzen 7 7800X3D)
+con Python 3.12, TensorFlow~2.17.1 y Keras~3.6.0. Para que los resultados sean
+reproducibles se activan las operaciones deterministas de TensorFlow, se fija el
+número de hilos y se reinicia la semilla ($42$) al construir cada modelo, de modo
+que todas las redes con la misma arquitectura y el mismo inicializador parten de
+los mismos pesos iniciales. Los tiempos de entrenamiento indicados corresponden
+a este equipo.
+
+\paragraph{Partición de los datos.} Los ficheros generados por el notebook de
+preparación se dividen una única vez, con semilla fija y de forma
+\emph{estratificada} (manteniendo la proporción de clases), en \num{20714}
+ejemplos de entrenamiento, \num{2589} de prueba de desarrollo y \num{2590} de
+prueba final. La proporción de satisfechos es del \qty{43.89}{\percent} en
+entrenamiento y del \qty{43.88}{\percent} en desarrollo. Los tres conjuntos se
+usan de forma estricta:
+\begin{itemize}
+    \item el de \textbf{entrenamiento} ajusta los pesos;
+    \item el de \textbf{desarrollo} sirve para la parada temprana y para comparar
+          modelos y elegir hiperparámetros;
+    \item el de \textbf{prueba final} no se utiliza en ninguna decisión: se evalúa
+          una sola vez, sobre el modelo ya elegido (Sección~\ref{sec:resultados}).
+\end{itemize}
+
+\paragraph{Elementos fijos.} Todas las redes son densas (\emph{feedforward}), con
+$27$ entradas y una única neurona de salida con activación sigmoide. La función
+de pérdida es la entropía cruzada binaria y la métrica, el acierto binario con
+umbral $0{,}5$.
+
+\paragraph{Criterio de parada.} Cada entrenamiento dura como máximo $200$ épocas
+(salvo un ensayo con límite de $400$, descrito en el experimento 4 de la
+Unidad 1) y usa parada temprana sobre la pérdida de desarrollo, con paciencia de $20$
+épocas y restauración de los pesos de la mejor época. Así se combina un criterio
+de número de épocas con uno de no mejora, y se evita conservar los pesos de una
+fase de sobreajuste. En las tablas, \emph{Épocas} es el número de épocas
+ejecutadas y \emph{Época restaur.} la época cuyos pesos se restauran.
+
+\paragraph{Diagnóstico.} Tras cada entrenamiento se evalúan los pesos
+restaurados en entrenamiento y desarrollo, en modo de inferencia, y se calculan,
+con un error Bayesiano $\mathcal{E}_{\text{Bayes}} = \qty{3}{\percent}$:
+\begin{align}
+    \text{Sesgo evitable} & = \mathcal{E}_{\text{ent}} - \mathcal{E}_{\text{Bayes}}, \\
+    \text{Varianza (brecha)} & = \mathcal{E}_{\text{dev}} - \mathcal{E}_{\text{ent}},
+\end{align}
+donde $\mathcal{E} = 1 - \text{acierto}$. Si domina el sesgo, se aumenta la
+capacidad de la red o se mejora la optimización; si domina la varianza, se
+regulariza o se reduce la complejidad. El criterio principal para elegir entre
+modelos es el acierto en desarrollo.
+
+\paragraph{Significación de las diferencias.} Como se indicó en la
+Sección~\ref{sec:implicaciones}, en el conjunto de desarrollo cada acierto
+equivale a unos $0{,}04$ puntos porcentuales y el intervalo de confianza del
+\qty{95}{\percent} de una estimación en torno al \qty{95.5}{\percent} es de unos
+$\pm 0{,}8$ puntos. Por ello, cuando dos modelos difieren en pocas décimas, la
+diferencia no se considera concluyente y se usan criterios secundarios para
+desempatar: menor brecha, menor sesgo, menos épocas o menor coste.
+
+% ---------------------------------------------------------------------------
+\subsection{Unidad 1: arquitectura y tamaño de \emph{minibatch}}
+\label{sec:bloque1}
+
+\subsubsection{Experimento 1: red de una capa oculta}
+
+Siguiendo el caso de estudio de clase, se parte de un perceptrón multicapa con
+una sola capa oculta de $40$ neuronas tanh, entrenado con descenso por gradiente
+estocástico (SGD) con tasa $\alpha = 0{,}01$ y \emph{minibatch} de $32$. Es un
+modelo de baja complejidad que sirve de referencia.
+
+El modelo alcanza un \qty{94.28}{\percent} de acierto en desarrollo, muy por
+encima del \qty{56.11}{\percent} del clasificador trivial. El sesgo evitable es
+de $2{,}85$ puntos y la brecha es negativa ($-0{,}13$), es decir, no hay
+sobreajuste: \textbf{domina claramente el sesgo}. La curva de la
+Figura~\ref{fig:bloque1}a muestra además que la pérdida sigue bajando al llegar
+a las $200$ épocas, por lo que la red no ha terminado de converger.
+
+\subsubsection{Experimento 2: funciones de activación}
+
+Con la misma arquitectura se sustituye tanh por las activaciones que no saturan
+vistas en el Tema 1.4: ReLU, Leaky ReLU (pendiente $0{,}01$) y ELU. El objetivo
+es comprobar si alguna acelera el aprendizaje y reduce el error de
+entrenamiento.
+
+\begin{tablaexp}{Unidad 1. Resultados de los experimentos 1 y 2 (una capa oculta de 40 neuronas, SGD $\alpha=0{,}01$, batch 32).}{tab:exp12}
+    Una capa, tanh       & 200 & 200 & 5,85 & 5,72 & 2,85 & $-$0,13 & 94,28 & 110,3 \\
+    Una capa, ReLU       & 200 & 200 & 5,42 & 5,56 & 2,42 & 0,15    & 94,44 & 110,0 \\
+    Una capa, Leaky ReLU & 200 & 200 & 5,41 & 5,48 & 2,41 & 0,08    & \textbf{94,52} & 110,2 \\
+    Una capa, ELU        & 200 & 200 & 6,08 & 6,14 & 3,08 & 0,06    & 93,86 & 110,8 \\
+\end{tablaexp}
+
+ReLU y Leaky ReLU reducen el error de entrenamiento en unas cuatro décimas
+respecto a tanh, y Leaky ReLU obtiene el mejor acierto en desarrollo
+(\qty{94.52}{\percent}). ELU empeora. Las diferencias entre ReLU, Leaky ReLU y
+tanh son pequeñas, lo cual es esperable: con una sola capa oculta no aparece el
+problema del desvanecimiento del gradiente, que es la ventaja principal de las
+activaciones no saturantes. Con ReLU y Leaky ReLU el sesgo evitable sigue en
+unos $2{,}4$ puntos, y en las cuatro variantes la brecha es casi nula, de modo
+que el siguiente paso es \textbf{aumentar la capacidad} de la red.
+
+\subsubsection{Experimento 3: profundidad}
+
+Para reducir el sesgo se añaden capas ocultas a la red Leaky ReLU: primero una
+red de dos capas ($40$--$20$) y después una de cuatro ($40$--$40$--$40$--$20$),
+con forma de embudo hacia la salida, en línea con la arquitectura
+$500$--$250$--$75$--$25$ del caso de estudio. Con cuatro capas se comparan
+también tanh y ReLU, para comprobar el efecto de la activación en una red
+profunda.
+
+\begin{tablaexp}{Unidad 1. Resultados del experimento 3 (profundidad). Se repite la mejor red del experimento 2 como referencia.}{tab:exp3}
+    Una capa, Leaky ReLU     & 200 & 200 & 5,41 & 5,48 & 2,41 & 0,08 & 94,52 & 110,2 \\
+    Dos capas, Leaky ReLU    &  90 &  70 & 5,55 & 5,45 & 2,55 & $-$0,10 & 94,55 & 51,3 \\
+    Cuatro capas, Leaky ReLU & 137 & 117 & 4,04 & 4,44 & 1,04 & 0,41 & 95,56 & 82,3 \\
+    Cuatro capas, tanh       & 200 & 200 & 4,42 & 5,06 & 1,42 & 0,64 & 94,94 & 118,2 \\
+    Cuatro capas, ReLU       & 141 & 121 & 3,92 & 4,40 & \textbf{0,92} & 0,48 & \textbf{95,60} & 84,5 \\
+\end{tablaexp}
+
+La red de dos capas apenas mejora, pero la de cuatro reduce el sesgo de forma
+notable: con Leaky ReLU baja de $2{,}41$ a $1{,}04$ puntos y el acierto en
+desarrollo sube un punto, hasta el \qty{95.56}{\percent}. Con cuatro capas, tanh
+queda claramente por detrás (\qty{94.94}{\percent}, sesgo de $1{,}42$) y no llega
+a converger en $200$ épocas, lo que concuerda con el problema del
+desvanecimiento del gradiente en redes profundas con activaciones saturantes.
+ReLU y Leaky ReLU obtienen resultados prácticamente iguales
+(\qty{95.60}{\percent} frente a \qty{95.56}{\percent}, un único acierto de
+diferencia); se elige ReLU por su menor sesgo ($0{,}92$ puntos) y por ser la
+activación más sencilla. Como era de esperar al aumentar la complejidad, la
+brecha crece (de $0{,}08$ a $0{,}48$ puntos), aunque sigue siendo menor que el
+sesgo.
+
+\subsubsection{Experimento 4: tamaño de \emph{minibatch}}
+
+Con la red de cuatro capas ReLU se compara el tamaño de \emph{minibatch}
+($16$, $32$, $64$ y $128$) manteniendo la tasa de aprendizaje. Un
+\emph{minibatch} más pequeño produce actualizaciones más ruidosas y exploratorias;
+uno más grande, curvas más suaves y épocas más rápidas. Como con $128$ la
+pérdida de desarrollo seguía bajando al llegar a $200$ épocas, ese ensayo se
+repite con un límite de $400$.
+
+\begin{tablaexp}{Unidad 1. Resultados del experimento 4 (tamaño de \emph{minibatch}, cuatro capas ReLU, SGD $\alpha=0{,}01$).}{tab:exp4}
+    Batch 16                 &  97 &  77 & 3,92 & 4,67 & 0,92 & 0,75 & 95,33 & 95,6 \\
+    Batch 32                 & 141 & 121 & 3,92 & 4,40 & 0,92 & 0,48 & \textbf{95,60} & 84,5 \\
+    Batch 64                 & 152 & 132 & 4,52 & 4,83 & 1,52 & 0,31 & 95,17 & 42,6 \\
+    Batch 128                & 200 & 200 & 4,48 & 4,48 & 1,48 & 0,00 & 95,52 & 31,8 \\
+    Batch 128 (400 épocas)   & 347 & 327 & 3,95 & 4,60 & 0,95 & 0,64 & 95,40 & 50,0 \\
+\end{tablaexp}
+
+El \emph{minibatch} de $16$ alcanza el mismo error de entrenamiento que el de
+$32$ pero con mayor brecha y mayor tiempo. Los de $64$ y $128$ son más rápidos,
+pero con $200$ épocas dejan más sesgo; al dejar entrenar el de $128$ hasta $400$
+épocas, el sesgo se iguala al del batch de $32$ pero aumenta la brecha y el
+acierto en desarrollo no mejora. Se mantiene el \emph{minibatch} de $32$, que
+ofrece el mejor equilibrio entre sesgo y brecha. Se trata, no obstante, de
+diferencias pequeñas (entre $2$ y $11$ aciertos sobre \num{2589}), por lo que la
+elección se apoya también en ese equilibrio y no solo en el acierto.
+
+\begin{figure}[p]
+    \centering
+    \curva{e01_una_capa_tanh}{Una capa, tanh}\hfill
+    \curva{e02_una_capa_relu}{Una capa, ReLU}\\[4pt]
+    \curva{e02_una_capa_leaky_relu}{Una capa, Leaky ReLU}\hfill
+    \curva{e02_una_capa_elu}{Una capa, ELU}\\[4pt]
+    \curva{e03_dos_capas_leaky}{Dos capas, Leaky ReLU}\hfill
+    \curva{e03_cuatro_capas_leaky}{Cuatro capas, Leaky ReLU}\\[4pt]
+    \curva{e03_cuatro_capas_tanh}{Cuatro capas, tanh}\hfill
+    \curva{e03_cuatro_capas_relu}{Cuatro capas, ReLU (batch 32)}
+    \caption{Curvas de pérdida y acierto en entrenamiento y desarrollo de los
+        experimentos 1 a 3 de la Unidad 1. La línea de puntos marca la época restaurada por la
+        parada temprana.}
+    \label{fig:bloque1}
+\end{figure}
+
+\begin{figure}[!htbp]
+    \centering
+    \curva{e04_batch16}{Batch 16}\hfill
+    \curva{e04_batch64}{Batch 64}\\[4pt]
+    \curva{e04_batch128}{Batch 128}\hfill
+    \curva{e04_batch128_400ep}{Batch 128, hasta 400 épocas}
+    \caption{Curvas de pérdida y acierto del experimento 4 de la Unidad 1 (tamaño de
+        \emph{minibatch}). La curva con batch 32 es la de la
+        Figura~\ref{fig:bloque1}h.}
+    \label{fig:batch}
+\end{figure}
+
+% ---------------------------------------------------------------------------
+\subsection{Unidad 2: optimización y regularización}
+\label{sec:bloque2}
+
+\subsubsection{Experimento 1: diagnóstico de sesgo y varianza}
+
+El modelo resultante de la Unidad 1 (cuatro capas ReLU $40$--$40$--$40$--$20$,
+SGD $\alpha = 0{,}01$, batch $32$) tiene un error de entrenamiento del
+\qty{3.92}{\percent} y de desarrollo del \qty{4.40}{\percent}: sesgo evitable de
+$0{,}92$ puntos y brecha de $0{,}48$. Ambos son ya pequeños y del mismo orden,
+por lo que se exploran primero las técnicas que pueden reducir el sesgo
+(optimización) y después las que reducen la varianza (regularización).
+
+\subsubsection{Experimento 2: tasa de aprendizaje}
+
+Se mantiene SGD y se prueban tasas mayores, $0{,}05$ y $0{,}1$, para comprobar si
+la red alcanza un mínimo mejor o converge antes. Como $0{,}05$ obtenía casi el
+mismo resultado en muchas menos épocas, se añade la tasa intermedia $0{,}02$.
+
+\begin{tablaexp}{Unidad 2. Resultados del experimento 2 (tasa de aprendizaje de SGD).}{tab:exp5}
+    SGD $\alpha = 0{,}01$ (partida) & 141 & 121 & 3,92 & 4,40 & 0,92 & 0,48 & \textbf{95,60} & 84,5 \\
+    SGD $\alpha = 0{,}02$ & 102 &  82 & 3,92 & 4,48 & 0,92 & 0,57 & 95,52 & 48,3 \\
+    SGD $\alpha = 0{,}05$ &  78 &  58 & 3,91 & 4,48 & 0,91 & 0,57 & 95,52 & 43,7 \\
+    SGD $\alpha = 0{,}1$  &  53 &  33 & 4,43 & 5,10 & 1,43 & 0,67 & 94,90 & 30,9 \\
+\end{tablaexp}
+
+Las tasas $0{,}02$ y $0{,}05$ llegan al mismo error de entrenamiento en la mitad
+de tiempo, pero con algo más de brecha; con $0{,}1$ la red se salta el mínimo y
+el sesgo aumenta, como predice la teoría para tasas demasiado grandes. La
+diferencia entre $0{,}01$ y las tasas intermedias es de dos aciertos, que no es
+significativa; se conserva $\alpha = 0{,}01$ por tener la menor brecha, aun
+sabiendo que $0{,}05$ sería una alternativa razonable si el tiempo de
+entrenamiento fuese una limitación.
+
+\subsubsection{Experimento 3: algoritmos de optimización}
+
+Se comparan los optimizadores del Tema 2.2: SGD con \emph{momentum} ($\beta =
+0{,}9$), RMSprop con dos tasas y Adam. Las tasas de RMSprop y Adam son las de los
+ejercicios de clase.
+
+\begin{tablaexp}{Unidad 2. Resultados del experimento 3 (optimizadores).}{tab:exp6}
+    SGD $\alpha = 0{,}01$ (partida) & 141 & 121 & 3,92 & 4,40 & 0,92 & 0,48 & \textbf{95,60} & 84,5 \\
+    Momentum $\alpha = 0{,}01$  &  54 &  34 & 4,17 & 4,71 & 1,17 & 0,55 & 95,29 & 32,6 \\
+    RMSprop $\alpha = 0{,}001$  &  49 &  29 & 4,61 & 5,87 & 1,61 & 1,27 & 94,13 & 30,3 \\
+    RMSprop $\alpha = 0{,}0001$ & 119 &  99 & 4,74 & 5,18 & 1,74 & 0,43 & 94,82 & 66,4 \\
+    Adam $\alpha = 0{,}0001$    & 137 & 117 & 4,35 & 5,18 & 1,35 & 0,83 & 94,82 & 76,6 \\
+\end{tablaexp}
+
+\emph{Momentum} converge mucho más rápido (la mejor época es la $34$) pero se
+detiene con algo más de sesgo. RMSprop con $\alpha = 0{,}001$ alcanza su mínimo de
+pérdida de desarrollo muy pronto y obtiene la mayor brecha de todos los
+experimentos ($1{,}27$ puntos), mientras que con $0{,}0001$ y con Adam el sesgo
+también es mayor que con SGD. En este problema, con una red pequeña y datos ya
+normalizados, el SGD sencillo resulta suficiente y generaliza mejor, lo que
+concuerda con la observación del Tema 2.2 de que SGD (con o sin
+\emph{momentum}) puede generalizar mejor que los métodos adaptativos en algunos
+conjuntos de datos. Se mantiene SGD con $\alpha = 0{,}01$.
+
+\subsubsection{Experimento 4: inicialización de pesos}
+
+Hasta ahora se ha usado el inicializador predeterminado de las capas densas de
+Keras, Glorot Uniform. Como la teoría recomienda He Normal para redes con ReLU,
+se prueba este último.
+
+\begin{tablaexp}{Unidad 2. Resultados del experimento 4 (inicialización).}{tab:exp7}
+    Glorot Uniform (partida) & 141 & 121 & 3,92 & 4,40 & 0,92 & 0,48 & \textbf{95,60} & 84,5 \\
+    He Normal                & 105 &  85 & 4,44 & 4,83 & 1,44 & 0,39 & 95,17 & 57,2 \\
+\end{tablaexp}
+
+He Normal se detiene antes y deja más sesgo ($1{,}44$ frente a $0{,}92$
+puntos). Con solo cuatro capas de $40$ neuronas el desvanecimiento o la
+explosión del gradiente no son un problema, de modo que la ventaja teórica de He
+no se materializa. Se conserva Glorot Uniform.
+
+\subsubsection{Experimento 5: regularización L2}
+
+En el modelo de partida la pérdida de desarrollo sube de $0{,}1178$ a $0{,}1298$
+tras su mínimo mientras la de entrenamiento sigue bajando, un síntoma de
+sobreajuste que la parada temprana corta. Para reducir la varianza se añade una
+penalización L2 sobre los pesos, con factores $\lambda = 0{,}0001$ y $0{,}0003$
+(la pérdida mostrada en las curvas incluye la penalización).
+
+\begin{tablaexp}{Unidad 2. Resultados del experimento 5 (regularización L2).}{tab:exp8}
+    Sin regularización (partida) & 141 & 121 & 3,92 & 4,40 & 0,92 & 0,48 & \textbf{95,60} & 84,5 \\
+    L2 $\lambda = 0{,}0001$      & 142 & 122 & 3,99 & 4,48 & 0,99 & 0,49 & 95,52 & 76,4 \\
+    L2 $\lambda = 0{,}0003$      & 164 & 144 & 4,11 & 4,56 & 1,11 & 0,45 & 95,44 & 87,0 \\
+\end{tablaexp}
+
+L2 aumenta el sesgo en ambos casos y apenas cambia la varianza: con
+$\lambda = 0{,}0001$ la brecha queda prácticamente igual ($0{,}49$ puntos) y con
+$\lambda = 0{,}0003$ baja ligeramente ($0{,}45$ puntos), pero el acierto en
+desarrollo no mejora. Se descarta.
+
+\subsubsection{Experimento 6: Dropout}
+
+Por último se prueba Dropout tras cada capa oculta con tasas $0{,}1$ y $0{,}2$,
+partiendo de los mismos pesos iniciales. Las curvas de entrenamiento se
+registran con Dropout activo, por lo que la pérdida y el acierto de
+entrenamiento que muestran corresponden a una red reducida; para las tablas se
+reevalúan los pesos restaurados en modo de inferencia, con la red completa.
+
+\begin{tablaexp}{Unidad 2. Resultados del experimento 6 (Dropout).}{tab:exp9}
+    Sin Dropout (partida) & 141 & 121 & 3,92 & 4,40 & 0,92 & 0,48 & 95,60 & 84,5 \\
+    Dropout 0,1           & 115 &  95 & 3,98 & 4,33 & 0,98 & \textbf{0,34} & \textbf{95,67} & 71,7 \\
+    Dropout 0,2           & 113 &  93 & 4,49 & 4,94 & 1,49 & 0,45 & 95,06 & 69,8 \\
+\end{tablaexp}
+
+Con Dropout de $0{,}1$ la brecha baja de $0{,}48$ a $0{,}34$ puntos, casi sin
+aumentar el sesgo, y se obtiene el mayor acierto en desarrollo de todo el
+proceso (\qty{95.67}{\percent}). Con $0{,}2$ la regularización es excesiva: el
+sesgo sube medio punto y el acierto baja. Aunque la mejora en acierto de
+Dropout $0{,}1$ respecto al modelo de partida es de solo dos aciertos y no es
+significativa por sí sola, se elige este modelo porque es el que mejor equilibra
+sesgo y varianza: casi no aumenta el sesgo ($0{,}98$ frente a $0{,}92$ puntos) y reduce la brecha en casi un tercio, lo que
+hace esperable una mejor generalización.
+
+\begin{figure}[p]
+    \centering
+    \curva{u2_e02_sgd002}{SGD $\alpha = 0{,}02$}\hfill
+    \curva{u2_e02_sgd005}{SGD $\alpha = 0{,}05$}\\[4pt]
+    \curva{u2_e02_sgd01}{SGD $\alpha = 0{,}1$}\hfill
+    \curva{u2_e03_momentum001}{Momentum $\alpha = 0{,}01$}\\[4pt]
+    \curva{u2_e03_rmsprop001}{RMSprop $\alpha = 0{,}001$}\hfill
+    \curva{u2_e03_rmsprop0001}{RMSprop $\alpha = 0{,}0001$}\\[4pt]
+    \curva{u2_e03_adam0001}{Adam $\alpha = 0{,}0001$}\hfill
+    \curva{u2_e04_he_normal}{He Normal}
+    \caption{Curvas de pérdida y acierto de los experimentos 2 a 4 de la Unidad 2 (tasa de
+        aprendizaje, optimizador e inicialización). La curva del modelo de partida
+        es la de la Figura~\ref{fig:bloque1}h.}
+    \label{fig:bloque2a}
+\end{figure}
+
+\begin{figure}[!htbp]
+    \centering
+    \curva{u2_e05_l2_00001}{L2 $\lambda = 0{,}0001$}\hfill
+    \curva{u2_e05_l2_00003}{L2 $\lambda = 0{,}0003$}\\[4pt]
+    \curva{u2_e06_dropout01}{Dropout 0,1}\hfill
+    \curva{u2_e06_dropout02}{Dropout 0,2}
+    \caption{Curvas de pérdida y acierto de los experimentos 5 y 6 de la Unidad 2
+        (regularización). Con Dropout, las curvas de entrenamiento se registran con
+        Dropout activo.}
+    \label{fig:bloque2b}
+\end{figure}
+
+% ---------------------------------------------------------------------------
+\subsection{Resumen del proceso}
+\label{sec:resumen-proceso}
+
+La Tabla~\ref{tab:camino} resume los cambios que se han incorporado al modelo a
+lo largo del proceso. La mayor mejora procede del aumento de profundidad
+(algo más de un punto de acierto), que redujo el sesgo evitable de $2{,}41$ a $0{,}92$ puntos.
+A partir de ese punto, los cambios de optimización y regularización apenas
+modifican el acierto en desarrollo: el modelo se sitúa en torno al
+\qty{95.5}{\percent}, a menos de un punto y medio del límite del
+\qty{97}{\percent} que marca el error Bayesiano.
+
+\begin{table}[!htbp]
+    \centering
+    \small
+    \caption{Cambios incorporados al modelo a lo largo del proceso de diseño y su
+        efecto en el conjunto de desarrollo. U$n$-E$k$ indica el experimento $k$ de la Unidad $n$.}
+    \label{tab:camino}
+    \begin{tabularx}{\linewidth}{@{}l X r r r@{}}
+        \toprule
+        \textbf{Experimento} & \textbf{Cambio} & \textbf{Sesgo (pp)} & \textbf{Brecha (pp)} & \textbf{Acierto dev (\%)} \\
+        \midrule
+        U1-E1 & Una capa de 40 neuronas tanh, SGD 0,01, batch 32 & 2,85 & $-$0,13 & 94,28 \\
+        U1-E2 & Activación Leaky ReLU & 2,41 & 0,08 & 94,52 \\
+        U1-E3 & Cuatro capas 40--40--40--20 con ReLU & 0,92 & 0,48 & 95,60 \\
+        U1-E4, U2-E2 a E5 & Batch, tasa, optimizador, inicialización y L2: sin mejora & -- & -- & -- \\
+        U2-E6 & Dropout 0,1 tras cada capa oculta & 0,98 & 0,34 & 95,67 \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\paragraph{Limitaciones del proceso.} Conviene señalar algunos aspectos que no se
+han explorado. En primer lugar, la anchura de las capas se ha mantenido en $40$
+neuronas: dado que tras la Unidad 1 aún quedaba casi un punto de sesgo evitable,
+redes más anchas podrían haberlo reducido. En segundo lugar, Adam solo se ha
+probado con $\alpha = 0{,}0001$ y no con su valor por defecto, $0{,}001$. Por
+último, el proceso es secuencial: cada hiperparámetro se fija con los anteriores
+ya elegidos, de modo que no se exploran sus interacciones. No se ha empleado
+búsqueda en rejilla, de acuerdo con la recomendación del enunciado.
+
+% ===========================================================================
+% 3. RESULTADOS FINALES
+% ===========================================================================
+\section{Resultados finales}
+\label{sec:resultados}
+
+\subsection{Red de neuronas final}
+
+La red elegida es la del experimento 6 de la Unidad 2, con Dropout $0{,}1$. Su arquitectura es
+$27 \to 40 \to 40 \to 40 \to 20 \to 1$, con un total de \num{5241} parámetros
+entrenables, y sus hiperparámetros se recogen en la Tabla~\ref{tab:final}.
+
+\begin{table}[!htbp]
+    \centering
+    \small
+    \caption{Hiperparámetros de la red de neuronas final.}
+    \label{tab:final}
+    \begin{tabular}{@{}l l@{}}
+        \toprule
+        \textbf{Hiperparámetro} & \textbf{Valor} \\
+        \midrule
+        Entradas & 27 atributos normalizados en $[0,1]$ \\
+        Capas ocultas & 4 capas densas de 40, 40, 40 y 20 neuronas \\
+        Activación de las capas ocultas & ReLU \\
+        Capa de salida & 1 neurona con activación sigmoide (umbral 0,5) \\
+        Inicialización de pesos & Glorot Uniform (predeterminada de Keras) \\
+        Función de pérdida & Entropía cruzada binaria \\
+        Métrica & Acierto binario \\
+        Optimizador & SGD sin \emph{momentum} \\
+        Tasa de aprendizaje & 0,01 (constante) \\
+        Tamaño de \emph{minibatch} & 32 \\
+        Regularización & Dropout 0,1 tras cada capa oculta; sin L1 ni L2 \\
+        Criterio de parada & Máximo 200 épocas; parada temprana sobre la pérdida de \\
+                          & desarrollo con paciencia 20 y restauración de los mejores pesos \\
+        Épocas ejecutadas & 115 (pesos restaurados de la época 95) \\
+        Tiempo de entrenamiento & 71,7 s en CPU \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\subsection{Evolución del entrenamiento}
+
+La Figura~\ref{fig:final} muestra la evolución de la pérdida y del acierto
+durante el entrenamiento del modelo final. El acierto en desarrollo supera el
+\qty{90}{\percent} en menos de $10$ épocas y el \qty{95}{\percent} hacia la época
+$40$; a partir de ahí ambas curvas se estabilizan y avanzan muy despacio. La
+pérdida de desarrollo alcanza su mínimo en la época $95$ y, al no mejorar en las
+$20$ siguientes, el entrenamiento se detiene en la $115$. Las curvas de
+entrenamiento y desarrollo están muy próximas en todo momento, lo que confirma
+que el modelo no sobreajusta. La curva de acierto de entrenamiento queda por
+debajo de la de desarrollo hasta la época $40$, aproximadamente, y la de pérdida
+de entrenamiento, por encima; se debe a que las métricas de entrenamiento se
+miden con Dropout activo, es decir, con una red reducida.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=\linewidth]{entrenamiento/final_curvas_modelo_elegido.png}
+    \caption{Evolución de la pérdida (izquierda) y del acierto (derecha) en
+        entrenamiento y desarrollo durante el entrenamiento de la red final. La
+        línea de puntos marca la época restaurada.}
+    \label{fig:final}
+\end{figure}
+
+\subsection{Evaluación en el conjunto de prueba final}
+
+Una vez elegido el modelo, se evalúa por primera y única vez sobre las
+\num{2590} instancias del conjunto de prueba final. La red obtiene un
+\textbf{acierto del \qty{95.41}{\percent}} (error del \qty{4.59}{\percent}),
+con $119$ errores. La Tabla~\ref{tab:confusion} recoge la matriz de confusión.
+
+\begin{table}[!htbp]
+    \centering
+    \small
+    \caption{Matriz de confusión de la red final sobre el conjunto de prueba final
+        (\num{2590} instancias). La clase positiva es \emph{satisfecho}.}
+    \label{tab:confusion}
+    \begin{tabular}{@{}l r r r@{}}
+        \toprule
+        & \multicolumn{2}{c}{\textbf{Clase predicha}} & \\
+        \cmidrule(lr){2-3}
+        \textbf{Clase real} & \textbf{Neutral o insatisfecho} & \textbf{Satisfecho} & \textbf{Total} \\
+        \midrule
+        Neutral o insatisfecho & \num{1412} (VN) & 41 (FP) & \num{1453} \\
+        Satisfecho             & 78 (FN)         & \num{1059} (VP) & \num{1137} \\
+        \midrule
+        Total                  & \num{1490}      & \num{1100} & \num{2590} \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+A partir de la matriz se obtienen las métricas de la Tabla~\ref{tab:metricas}.
+
+\begin{table}[!htbp]
+    \centering
+    \small
+    \caption{Métricas de clasificación sobre el conjunto de prueba final.}
+    \label{tab:metricas}
+    \begin{tabular}{@{}l l r@{}}
+        \toprule
+        \textbf{Métrica} & \textbf{Cálculo} & \textbf{Valor (\%)} \\
+        \midrule
+        Acierto (\emph{accuracy}) & $(\text{VP}+\text{VN})/\text{Total}$ & 95,41 \\
+        Precisión de \emph{satisfecho} & $\text{VP}/(\text{VP}+\text{FP})$ & 96,27 \\
+        Exhaustividad (\emph{recall}) de \emph{satisfecho} & $\text{VP}/(\text{VP}+\text{FN})$ & 93,14 \\
+        Especificidad (\emph{recall} de \emph{neutral o insatisfecho}) & $\text{VN}/(\text{VN}+\text{FP})$ & 97,18 \\
+        Valor predictivo de \emph{neutral o insatisfecho} & $\text{VN}/(\text{VN}+\text{FN})$ & 94,77 \\
+        F1 de \emph{satisfecho} & $2\,\text{VP}/(2\,\text{VP}+\text{FP}+\text{FN})$ & 94,68 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\paragraph{Análisis.}
+\begin{itemize}
+    \item \textbf{Generalización.} El acierto en prueba final
+          (\qty{95.41}{\percent}) es muy próximo al de desarrollo
+          (\qty{95.67}{\percent}); la diferencia, de $0{,}26$ puntos, está dentro
+          del margen de incertidumbre de ambos conjuntos. Esto indica que la
+          elección de hiperparámetros no se ha sobreajustado al conjunto de
+          desarrollo y que el resultado es una estimación fiable del rendimiento
+          sobre datos nuevos.
+    \item \textbf{Distancia al error Bayesiano.} El error final, del
+          \qty{4.59}{\percent}, queda a $1{,}59$ puntos del \qty{3}{\percent} de
+          referencia, y supera en casi $40$ puntos al clasificador trivial
+          (\qty{56.11}{\percent}).
+    \item \textbf{Errores asimétricos.} El modelo comete casi el doble de falsos
+          negativos ($78$) que de falsos positivos ($41$): reconoce al
+          \qty{97.18}{\percent} de los pasajeros neutrales o insatisfechos, pero
+          solo al \qty{93.14}{\percent} de los satisfechos. Es decir, tiende a
+          clasificar como insatisfechos a pasajeros que en realidad están
+          satisfechos. Esto concuerda con el ligero desequilibrio de clases
+          comentado en la Sección~\ref{sec:analisis}: la clase mayoritaria es la
+          negativa, y la red, al minimizar la entropía cruzada media, favorece
+          ligeramente esa clase. A cambio, cuando el modelo predice
+          \emph{satisfecho} acierta en el \qty{96.27}{\percent} de los casos.
+    \item \textbf{Posibles ajustes.} Si en la aplicación fuese más costoso no
+          detectar a un pasajero satisfecho que confundir a uno insatisfecho,
+          podría reducirse el umbral de decisión por debajo de $0{,}5$ o ponderar
+          las clases en la función de pérdida. En el uso más habitual de un modelo
+          de este tipo (detectar pasajeros insatisfechos para actuar sobre ellos),
+          el comportamiento actual es favorable, ya que la clase negativa es la que
+          mejor se reconoce.
+\end{itemize}
+
+% ===========================================================================
+% 4. CONCLUSIONES
+% ===========================================================================
+\section{Conclusiones}
+\label{sec:conclusiones}
+
+En esta práctica se ha seguido el proceso completo de construcción de una red de
+neuronas profunda para predecir la satisfacción de los pasajeros de una
+aerolínea. Tras la preparación de los datos, que deja \num{25893} instancias con
+$27$ atributos normalizados, se han entrenado $24$ modelos sobre una partición
+fija y estratificada 80/10/10, aplicando en cada paso un único cambio justificado
+mediante el análisis de sesgo y varianza respecto a un error Bayesiano del
+\qty{3}{\percent}.
+
+Los resultados más relevantes son los siguientes:
+\begin{itemize}
+    \item Una red con una sola capa oculta ya alcanza un \qty{94.3}{\percent} de
+          acierto, muy por encima del \qty{56.1}{\percent} del clasificador
+          trivial, pero con un sesgo evitable de casi tres puntos.
+    \item El cambio decisivo ha sido \textbf{aumentar la profundidad} a cuatro
+          capas ocultas con ReLU, que redujo el sesgo evitable a menos de un punto
+          y subió el acierto en desarrollo al \qty{95.6}{\percent}. Con cuatro
+          capas, tanh queda claramente por detrás de ReLU, como predice el
+          problema del desvanecimiento del gradiente.
+    \item En este problema, los optimizadores adaptativos (RMSprop, Adam), el
+          \emph{momentum} y la inicialización He no han mejorado al SGD con tasa
+          $0{,}01$ e inicialización Glorot. La regularización L2 no ha aportado
+          mejoras, mientras que un Dropout ligero ($0{,}1$) ha reducido la brecha
+          entre entrenamiento y desarrollo casi sin aumentar el sesgo.
+    \item La red final, $27 \to 40 \to 40 \to 40 \to 20 \to 1$ con ReLU, SGD,
+          batch $32$ y Dropout $0{,}1$, obtiene un \textbf{\qty{95.67}{\percent}
+          de acierto en desarrollo y un \qty{95.41}{\percent} en la prueba
+          final}, a $1{,}6$ puntos del límite marcado por el error Bayesiano. La
+          proximidad de ambas cifras confirma un uso correcto de los conjuntos de
+          datos y una buena generalización.
+    \item El modelo reconoce mejor a los pasajeros neutrales o insatisfechos
+          (\qty{97.2}{\percent}) que a los satisfechos (\qty{93.1}{\percent}).
+\end{itemize}
+
+Por último, se ha comprobado que, una vez reducido el sesgo con la profundidad,
+las mejoras sucesivas son del orden de pocas décimas, comparables a la
+resolución de los conjuntos de desarrollo y prueba. Para acercarse más al
+\qty{3}{\percent} de error, las líneas de trabajo más prometedoras serían
+explorar redes más anchas, probar Adam con su tasa por defecto o combinar Dropout
+con un decaimiento de la tasa de aprendizaje, y, si fuera posible, disponer de
+más datos para reducir la incertidumbre de las comparaciones.
+
+% ===========================================================================
+% 5. TRABAJO EN EQUIPO
+% ===========================================================================
+\section{Trabajo en equipo}
+\label{sec:equipo}
+
+El trabajo se ha organizado en torno a un repositorio de GitHub compartido, que
+ha servido a la vez para coordinar las tareas, versionar el código y los
+resultados, y revisar el trabajo de los demás. El proceso ha pasado por tres
+fases.
+
+\paragraph{1. Planificación y primeros experimentos.} Se creó el repositorio con
+una estructura inicial de scripts de entrenamiento y evaluación, y se redactó un
+plan de trabajo con las tareas por áreas (datos, regularización, optimización e
+integración), un calendario interno hasta la entrega y un protocolo común para
+cada experimento: formular una hipótesis, cambiar una sola variable respecto a un
+modelo de control, mantener la misma partición, no usar nunca el conjunto de
+prueba final y documentar el resultado antes de fusionar los cambios mediante
+\emph{pull request}. Con esta estructura se realizaron seis experimentos
+exploratorios (Adam, batch $64$, hasta tres capas ocultas y Dropout), que
+alcanzaron un \qty{95.10}{\percent} de acierto en validación y sirvieron para
+fijar el rango de arquitecturas e hiperparámetros razonables.
+
+\paragraph{2. Consolidación.} Se reorganizó el repositorio para centrarlo en los
+dos notebooks de la práctica y en la memoria. Por un lado, se ejecutó y analizó
+el notebook de preparación de datos y se redactó la introducción. Por otro, se
+rehízo el proceso de construcción de la red en un único notebook, siguiendo el
+orden de los ejercicios de clase de las unidades 1 y 2. En este notebook hemos
+participado todos los integrantes, proponiendo y discutiendo experimentos y
+revisando el código y los resultados, aunque Germán ha sido quien más ha aportado
+y quien ha resuelto la mayor parte de los problemas que fueron surgiendo. Como
+los resultados de los entrenamientos varían ligeramente según el ordenador en que
+se ejecutan, se acordó que un único integrante ejecutase el notebook completo, en
+CPU y con operaciones deterministas, y que todos trabajásemos sobre esos
+resultados guardados. Así, todas las cifras y gráficas de esta memoria proceden
+de una misma ejecución.
+
+\paragraph{3. Cierre.} Con los $24$ experimentos y la prueba final ya ejecutados,
+se redactaron las secciones de proceso de diseño, resultados y conclusiones, se
+revisó la coherencia de todas las cifras con las salidas del notebook y se generó
+la versión final de la memoria. La decisión de evaluar el conjunto de prueba
+final, y de hacerlo una sola vez, se tomó de forma conjunta una vez elegido el
+modelo.
+
+\paragraph{Participación.} Aunque cada integrante se ha encargado inicialmente de
+partes concretas, todos hemos participado en todas las fases del trabajo: en el
+análisis de los datos, en el diseño y la revisión de los experimentos del
+notebook de entrenamiento y en la redacción de la memoria final, que hemos
+revisado, corregido y completado entre todos. Las decisiones de diseño se han
+tomado de forma conjunta.
 
 \end{document}
