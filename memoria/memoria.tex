@@ -450,22 +450,19 @@ que se comentan después:
           ($0{,}71$) y, junto con \var{Gate location} y
           \var{Departure/Arrival time convenient}, forman un bloque con correlaciones entre $0{,}35$ y $0{,}47$. \var{Online
               boarding} se asocia también con \var{Inflight wifi service}
-          ($0{,}46$) y con \var{Ease of Online booking} ($0{,}41$). Posiblemente se debe a que la calidad del wifi a bordo, de la reserva y del embarque en línea
-          depende de los servicios digitales de la aerolínea, que suelen tener una calidad homogénea
-          entre sí; y la de la ubicación de la puerta y la conveniencia del horario, de su logística
-          previa al vuelo, probablemente relacionada también con esos servicios digitales.
+          ($0{,}46$) y con \var{Ease of Online booking} ($0{,}41$). Posiblemente se debe a que tanto la calidad el wifi a bordo, como de la reserva y del embarque en línea dependen de la calidad de los
+          servicios digitales de la aerolínea (que suele ser consistente entre los servicios de este tipo dentro de la aerolínea); y la de la ubicación de la puerta y de la
+          conveniencia del horario, de la calidad de logística previa al vuelo de la aerolínea (que también suele ser consistente), que probablemente también tenga que ver con estos servicios digitales.
     \item \emph{Servicios de confort a bordo.} \var{Food and drink},
           \var{Seat comfort}, \var{Inflight entertainment} y \var{Cleanliness}
           presentan correlaciones entre $0{,}58$ y $0{,}70$, y a ellos se suma \var{Online boarding} a
-          través de \var{Seat comfort} ($0{,}42$). Probablemente se deba a que todos ellos dependen del nivel general de servicio a bordo de la
-          aerolínea, que también suele ser homogéneo.
+          través de \var{Seat comfort} ($0{,}42$). Probablemente se deba a que la calidad de todos estos servicios depende de la calidad global de este tipo de servicios de la aerolínea (que también suele ser consistente).
     \item \emph{Servicios de atención y equipaje.} \var{On-board service},
           \var{Baggage handling} e \var{Inflight service} presentan correlaciones
           entre $0{,}53$ y $0{,}63$, y con ellos \var{Leg room service} guarda una relación más moderada
           (entre $0{,}37$ y $0{,}38$). \var{Inflight entertainment} también se
           correlaciona con estos tres servicios (entre $0{,}38$ y $0{,}41$) y
-          actúa como puente con el grupo de confort. Probablemente
-          se aplique la misma explicación que en el grupo anterior.
+          actúa como puente con el grupo de confort. Probablemente aplique la misma explicación que en el grupo anterior.
     \item \emph{Perfil del viaje.} Se correlacionan negativamente \var{Class\_business}
           y \var{Class\_eco} ($-0{,}86$); \var{Type of Travel\_business travel}
           lo hace positivamente con \var{Class\_business} ($0{,}55$) y
@@ -473,9 +470,8 @@ que se comentan después:
           positivamente con \var{Class\_business} ($0{,}47$) y negativamente con
           \var{Class\_eco} ($-0{,}40$). Los pares con \var{Type of
               Travel\_personal travel} tienen los mismos valores con el signo
-          cambiado. Parece lógico que en los vuelos largos, donde la comodidad es más importante, o en
-          los viajes de trabajo se escoja la clase \emph{business}, y que en los cortos o personales
-          se prefiera la clase económica, con menos comodidades. La fuerte
+          cambiado. Parece lógico en los vuelos largos (en los que es más importante la comodidad) y/o por trabajo, se escoja la
+          clase \emph{business}; al contrario que en los cortos y/o personales, donde es más lógico escoger la clase eco, con menos comodidades. La fuerte
           correlación negativa entre \var{Class\_business} y \var{Class\_eco}
           se debe a que son categorías excluyentes que, entre ambas, agrupan a la
           gran mayoría de los pasajeros.
@@ -569,6 +565,10 @@ cada ejecución produce un orden distinto de las instancias y, en consecuencia,
 particiones distintas. Para que los experimentos sean comparables entre sí y
 reproducibles, todos los modelos de este trabajo se entrenan y evalúan sobre
 los mismos ficheros \texttt{.csv} generados en una única ejecución del notebook.
+
+\paragraph{Resto de operaciones.} Las operaciones del preprocesado que no se
+han comentado en este apartado se consideran adecuadas por los motivos
+expuestos en el notebook y en el apartado~\ref{sec:preparacion}.
 
 \subsection{Implicaciones para el diseño de la red}
 \label{sec:implicaciones}
